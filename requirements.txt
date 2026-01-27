@@ -1,0 +1,10 @@
+# Core Web Server (Required)
+fastapi
+uvicorn
+joblib
+
+# Data Science (Optional - Fallback logic implemented if missing)
+# Note: On some Windows environments (like MSYS2/MinGW), these may fail to build from source.
+# pandas
+# numpy
+# scikit-learn
