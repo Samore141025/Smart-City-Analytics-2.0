@@ -10,6 +10,7 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/leaflet.heat@0.2.0/dist/leaflet-heat.js"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
 
@@ -42,9 +43,36 @@
 
         .glass-card {
             background: var(--bg-card);
-            backdrop-filter: blur(12px);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
             border: 1px solid var(--border-color);
             border-radius: 1.5rem;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            border-color: var(--accent);
+        }
+
+        .dark-mode .glass-card:hover {
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.15);
+        }
+
+        /* Glowing Status indicators */
+        .glow-emerald {
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.2);
+        }
+
+        .glow-amber {
+            box-shadow: 0 0 15px rgba(245, 158, 11, 0.2);
+        }
+
+        .glow-rose {
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.2);
         }
 
         .anomaly-row {
@@ -140,6 +168,79 @@
                 top: 100%;
             }
         }
+
+        .hidden {
+            display: none !important;
+        }
+
+        #map-view-container {
+            height: calc(100vh - 80px);
+            width: 100%;
+            position: relative;
+        }
+
+        #fullMap {
+            height: 100%;
+            width: 100%;
+            z-index: 1;
+            background: #020617;
+        }
+
+        /* Marker Pulse Animation */
+        .marker-pulse {
+            background: rgba(239, 68, 68, 0.4);
+            border-radius: 50%;
+            box-shadow: 0 0 0 rgba(239, 68, 68, 0.4);
+            animation: pulse-ring 1.5s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% {
+                transform: scale(0.33);
+            }
+
+            80%,
+            100% {
+                opacity: 0;
+            }
+        }
+
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+
+
+        .layer-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 4rem;
+            height: 4rem;
+            border-radius: 1rem;
+            transition: all 0.3s ease;
+            gap: 0.25rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .layer-btn.active {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: #6366f1;
+            color: #818cf8;
+            box-shadow: 0 0 15px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Count animation helper */
+        .count-anim {
+            display: inline-block;
+            transition: all 0.5s ease;
+        }
     </style>
 </head>
 
@@ -167,11 +268,11 @@
                 </h1>
             </div>
             <nav class="flex-1 px-4 space-y-1 mt-4">
-                <a href="#"
+                <a href="#" id="nav-dashboard"
                     class="flex items-center gap-3 px-4 py-3 bg-indigo-600 rounded-xl text-white shadow-lg shadow-indigo-900/20">
                     <i class="fas fa-chart-pie"></i> Dashboard
                 </a>
-                <a href="#"
+                <a href="#" id="nav-map"
                     class="flex items-center gap-3 px-4 py-3 text-slate-400 hover:bg-slate-800 hover:text-white rounded-xl transition">
                     <i class="fas fa-satellite"></i> Map View
                 </a>
@@ -217,7 +318,7 @@
                         <i class="fas fa-moon"></i>
                     </button>
                     <div class="flex items-center gap-2">
-                        <div class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></div>
+                        <div id="systemStatusDot" class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></div>
                         <span id="lastUpdated"
                             class="text-xs font-medium text-[var(--text-secondary)] uppercase tracking-tighter">System
                             Nominal</span>
@@ -225,7 +326,7 @@
                 </div>
             </header>
 
-            <div class="p-8 space-y-8">
+            <div id="dashboard-view" class="p-8 space-y-8">
                 <!-- KPI -->
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                     <div class="glass-card p-6 shadow-sm">
@@ -244,6 +345,34 @@
                         <p class="text-[10px] font-bold text-[var(--text-secondary)] uppercase mb-1">Citizen Requests
                         </p>
                         <h3 id="statComplaints" class="text-3xl font-black text-[var(--text-primary)]">--</h3>
+                    </div>
+                </div>
+
+                <!-- AI Intelligence Hub -->
+                <div class="glass-card p-6 border-indigo-500/20 bg-indigo-500/5">
+                    <div class="flex flex-col md:flex-row gap-6 items-center">
+                        <div class="flex-shrink-0 flex items-center gap-4 border-r border-indigo-500/10 pr-6">
+                            <div
+                                class="h-12 w-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/20 animate-pulse">
+                                <i class="fas fa-brain"></i>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-black uppercase text-indigo-500 tracking-widest">AI Hub Status
+                                </h4>
+                                <p id="intelTrend" class="text-xl font-black text-[var(--text-primary)]">Analyzing...
+                                </p>
+                            </div>
+                        </div>
+                        <div class="flex-1 w-full">
+                            <div id="intelInsights" class="flex flex-col gap-2">
+                                <p class="text-[11px] font-medium text-[var(--text-secondary)] italic">Scanning urban
+                                    grid for micro-variances...</p>
+                            </div>
+                        </div>
+                        <div class="flex-shrink-0 text-right">
+                            <p class="text-[10px] font-bold text-[var(--text-secondary)] uppercase">Risk Index</p>
+                            <h3 id="riskIndex" class="text-2xl font-black text-indigo-500">0.00</h3>
+                        </div>
                     </div>
                 </div>
 
@@ -342,6 +471,80 @@
                                 <tbody id="anomalyTableBody" class="text-xs divide-y divide-[var(--border-color)]">
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div id="map-view" class="hidden">
+                <div id="map-view-container">
+                    <div id="fullMap"></div>
+
+                    <!-- Floating Layer Toolbar -->
+                    <div class="absolute top-6 left-6 z-[1000] flex gap-3">
+                        <div class="glass-panel p-2 flex gap-2">
+                            <button id="layer-standard" class="layer-btn active">
+                                <i class="fas fa-map"></i>
+                                <span class="text-[8px] font-bold uppercase">Base</span>
+                            </button>
+                            <button id="layer-satellite" class="layer-btn">
+                                <i class="fas fa-satellite"></i>
+                                <span class="text-[8px] font-bold uppercase">Sat</span>
+                            </button>
+                            <button id="layer-heatmap" class="layer-btn">
+                                <i class="fas fa-fire-alt"></i>
+                                <span class="text-[8px] font-bold uppercase">Heat</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Overlay for Map View (Right Side Panel) -->
+                    <div class="absolute top-6 right-6 z-[1000] space-y-4">
+                        <div class="glass-panel p-6 w-80 text-white">
+                            <div class="flex justify-between items-center mb-6">
+                                <h4 class="text-xs font-black uppercase tracking-widest text-slate-400">Live Zone Stats
+                                </h4>
+                                <span class="h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                            </div>
+
+                            <div class="space-y-8">
+                                <div>
+                                    <div class="flex justify-between items-end mb-2">
+                                        <p class="text-[10px] font-bold uppercase text-slate-400">Traffic Density</p>
+                                        <h5 id="map-traffic-val" class="text-xl font-black text-indigo-400">--</h5>
+                                    </div>
+                                    <div class="h-16 w-full opacity-60">
+                                        <canvas id="trafficSparkline"></canvas>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between items-end mb-2">
+                                        <p class="text-[10px] font-bold uppercase text-slate-400">Power Consumption</p>
+                                        <h5 id="map-power-val" class="text-xl font-black text-amber-400">--</h5>
+                                    </div>
+                                    <div class="h-16 w-full opacity-60">
+                                        <canvas id="powerSparkline"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mini Legend Container -->
+                        <div class="glass-panel p-4 w-80 text-white">
+                            <h4 class="text-[8px] font-black uppercase tracking-tighter text-slate-500 mb-3">Health
+                                Legend</h4>
+                            <div class="flex justify-between gap-2 text-[8px] font-bold uppercase">
+                                <div class="flex items-center gap-1.5">
+                                    <div class="h-2 w-2 rounded-full bg-emerald-500"></div> Nominal
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <div class="h-2 w-2 rounded-full bg-amber-500"></div> Elevated
+                                </div>
+                                <div class="flex items-center gap-1.5">
+                                    <div class="h-2 w-2 rounded-full bg-rose-500 animate-pulse"></div> Critical
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>

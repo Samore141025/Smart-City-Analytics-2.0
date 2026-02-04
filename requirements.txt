@@ -1,10 +1,15 @@
-# Core Web Server (Required)
+# --- Core Production Requirements ---
 fastapi
 uvicorn
 joblib
 
-# Data Science (Optional - Fallback logic implemented if missing)
-# Note: On some Windows environments (like MSYS2/MinGW), these may fail to build from source.
-# pandas
-# numpy
-# scikit-learn
+# --- Data Science & AI Engine (Highly Recommended) ---
+# If these fail to install on restricted environments, the project will 
+# automatically use the built-in statistical fallback logic.
+pandas
+numpy
+scikit-learn
+
+# --- Utilities ---
+datetime
+# (Standard libraries like csv, os, random are built-in)

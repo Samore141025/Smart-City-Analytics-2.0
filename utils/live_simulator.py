@@ -32,14 +32,17 @@ def simulate_live_data(interval_seconds=5):
             aqi = random.gauss(100, 40)
             complaints = random.randint(0, 5) # Lower per 5 seconds
             
-            # Inject random spikes (anomalies)
-            is_anomaly = random.random() > 0.95
+            # Inject random spikes (anomalies) with varying intensity
+            is_anomaly = random.random() > 0.85
             if is_anomaly:
                 spike_type = random.choice(['traffic', 'power', 'aqi'])
-                if spike_type == 'traffic': traffic_density *= 3
-                elif spike_type == 'power': power_consumption *= 2.5
-                elif spike_type == 'aqi': aqi *= 4
-                print(f"⚠️ ANOMALY DETECTED in {city} ({zone}): {spike_type.upper()} SPIKE")
+                intensity = random.uniform(1.6, 4.0) # Range from low to high severity
+                if spike_type == 'traffic': traffic_density *= intensity
+                elif spike_type == 'power': power_consumption *= intensity
+                elif spike_type == 'aqi': aqi *= intensity
+                
+                severity = "CRITICAL" if intensity > 2.8 else "ELEVATED" if intensity > 2.0 else "NOMINAL"
+                print(f"⚠️ {severity} ANOMALY in {city} ({zone}): {spike_type.upper()} SPIKE (x{intensity:.1f})")
 
             record = {
                 'city': city,

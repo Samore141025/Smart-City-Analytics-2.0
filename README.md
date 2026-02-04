@@ -1,67 +1,84 @@
-# Smart City Analytics Platform
+# 🏙️ SmartCity AI: Urban Operations Hub
 
-A sophisticated prototype for analyzing urban operational data, detecting anomalies, and forecasting resource demands.
+A sophisticated, real-time analytics platform designed to monitor city-wide telemetry, detect anomalies, and provide AI-driven operational intelligence.
 
-## Architecture
+---
 
+## 🚀 Performance Overview
+The **SmartCity AI Hub** provides a "Single Pane of Glass" for urban administration. It aggregates data from Traffic, Power Grids, Air Quality Sensors, and Citizen Requests into a high-fidelity dashboard.
+
+### Core Modules
+*   **Operations KPI HUD:** Real-time metrics with smooth numerical interpolation.
+*   **Spatial Intelligence Radar:** A Leaflet-powered map visualization with dynamic pulse-markers and heatmap overlays for regional risk analysis.
+*   **AI Intelligence Hub:** A predictive engine that identifies risk trends (Escalating/Stable/Improving) and generates actionable prescriptions.
+*   **Incident Tracking Feed:** A live, prioritized log of urban disruptions and telemetry spikes.
+
+---
+
+## 🛠️ Technology Stack
+*   **Backend:** FastAPI (Python), Uvicorn, CSV Statistical Engine.
+*   **Frontend:** Vanilla JS (ES6+), Tailwind CSS, Chart.js, Leaflet.js.
+*   **Simulation:** Python Discrete Event Simulator for real-time telemetry streaming.
+
+---
+
+## 📂 Project Architecture
 ```
 smart-city-analytics/
-│
-├── data/                       # Dataset storage
-│   └── synthetic_city_data.csv
-│
-├── ml/                         # Machine Learning Modules
-│   ├── anomaly_detection.py    # Isolation Forest implementation
-│   ├── forecasting.py          # Random Forest Multi-output forecasting
-│   ├── model_manager.py        # Orchestration script
-│   └── feature_engineering.py  # Data preprocessing
-│
-├── models/                     # Saved model binaries (.pkl)
-│
-├── backend/                    # FastAPI REST API
-│   └── main.py
-│
-├── frontend/                   # Dashboard Web Interface
-│   ├── index.html              # Main dashboard
+├── data/                       # CSV-based Telemetry Storage
+├── backend/                    # FastAPI REST API implementation
+│   └── main.py                 # Statistical Engine & API Endpoints
+├── frontend/                   # Web Interface
+│   ├── index.html              # Dashboard Structure
 │   └── assets/
-│       ├── dashboard.js        # Logic & Visualization
-│       └── styles.css          # Custom styling
-│
-└── utils/                      # Utility scripts
-    ├── data_generator.py       # Synthetic data creation
-    └── data_validator.py       # Data integrity checks
+│       └── dashboard.js        # UI Logic & Visualization
+├── ml/                         # Research & ML Baseline (Optional)
+└── utils/                      # Simulation Tools
+    └── live_simulator.py       # Live Data Streamer
 ```
 
-## Features
+---
 
-- **Real-time Anomaly Detection**: Uses Isolation Forest to identify unusual spikes in traffic, power, or AQI.
-- **Predictive Analytics**: Forecasts the next 6 months of urban metrics using Random Forest.
-- **Interactive Dashboard**: Modern, government-style interface with KPI cards, charts, and anomaly tracking.
-- **Modular Pipeline**: Easy to replace synthetic data with real IoT or government datasets.
+## 🧪 Challenges & Engineering Solutions
 
-## Setup Instructions
+### 1. The "Flickering Status" Fix
+We resolved rapid fluctuates in system status by implementing a **Unified UI Refresh Cycle**. A global state object (`globalStatus`) now synchronizes health scores and anomaly risks before updating the display, ensuring a stable and reliable "System Nominal/Critical" indicator.
 
-1. **Install Dependencies**:
-   ```bash
-   pip install pandas numpy scikit-learn fastapi uvicorn joblib
+### 2. Temporal Synchronization (The "Invisible" Anomaly Bug)
+We fixed an issue where live spikes weren't appearing on the map due to date-parsing mismatches between Python and JavaScript. The system now uses **ISO-8601 standardized temporal strings**, ensuring the frontend can accurately identify and render "recent" events within a 60-second window.
+
+### 3. Global Statistical Context
+To solve the problem of low-data variance in new cities, we shifted from "Local Window" scoring to a **Global Context Engine**. The system compares local spikes against the entire historical dataset, providing a robust statistical baseline (Z-Score) for critical alert generation.
+
+---
+
+## 🎨 Visual Polish & Tweaks
+*   **Deep Glassmorphism:** Ultra-frosted blur effects (20px) with subtle borders for a premium futuristic feel.
+*   **Telemetry Gradients:** Linear area gradients in resource charts for enhanced data layering.
+*   **Spatial RadarHUD:** Pulse animations that scale in intensity based on the anomaly risk index.
+*   **Prescriptive Engine:** Automated Operational Orders (e.g., *"Activate Air Filtration"*) appearing dynamically as telemetry drifts.
+
+---
+
+## 🚦 Getting Started
+
+1. **Activate Environment:**
+   ```powershell
+   .\.venv\Scripts\Activate.ps1
    ```
 
-2. **Generate Data & Train Models**:
+2. **Start Backend (Port 8000):**
    ```bash
-   python utils/data_generator.py
-   python ml/model_manager.py
+   python -m uvicorn backend.main:app --reload
    ```
 
-3. **Start the Backend**:
+3. **Start Live Simulation:**
    ```bash
-   python backend/main.py
+   python utils/live_simulator.py
    ```
 
-4. **View the Frontend**:
-   Open `frontend/index.html` in any modern web browser.
+4. **Access Dashboard:**
+   Open `http://localhost:8000` or the local file `frontend/index.html`.
 
-## Future Scalability & Integration
-
-- **Real Data**: To integrate real data, update `backend/main.py` to point to a SQL database or IoT stream instead of the CSV.
-- **Big Data**: The ML logic can be ported to PySpark for processing millions of records.
-- **Cloud**: Models can be served via AWS SageMaker or Google Vertex AI for high availability.
+---
+**Developed for Smart City Analytics & Urban Administration Planning.**
